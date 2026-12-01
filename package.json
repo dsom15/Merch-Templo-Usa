@@ -1,0 +1,9 @@
+{
+  "name": "el-templo",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix back run dev & npm --prefix front run dev",
+    "dev:back": "npm --prefix back run dev",
+    "dev:front": "npm --prefix front run dev"
+  }
+}
