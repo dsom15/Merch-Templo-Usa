@@ -15,6 +15,15 @@ function listo() {
   return config
 }
 
+export async function leerFoto(nombre) {
+  const config = listo()
+  if (!/^[a-zA-Z0-9._-]+$/.test(nombre)) throw new Error('Foto inválida')
+  return clienteR2(config).send(new GetObjectCommand({
+    Bucket: config.bucket,
+    Key: `fotos/${nombre}`,
+  }))
+}
+
 export async function leerCatalogo() {
   const config = listo()
   const salida = await clienteR2(config).send(new GetObjectCommand({

@@ -3,7 +3,7 @@ import express from 'express'
 import crypto from 'node:crypto'
 import path from 'node:path'
 import multer from 'multer'
-import { borrarFoto, enFila, guardarCatalogo, guardarFoto, leerCatalogo } from './almacen.js'
+import { borrarFoto, enFila, guardarCatalogo, guardarFoto, leerCatalogo, leerFoto } from './almacen.js'
 
 const LINEAS = new Set([
   'accesorios',
@@ -89,9 +89,17 @@ function inventarioDe(cuerpo) {
     })
 }
 
+function nombreFoto(url) {
+  const parte = decodeURIComponent(String(url || '').split('?')[0].split('/').pop() || '')
+  return /^[a-zA-Z0-9._-]+$/.test(parte) ? parte : ''
+}
+
 function publicar(producto) {
-  const imagenes = fotosDe(producto)
-  return { ...producto, imagenes, imagen: imagenes[0] || producto.imagen || null }
+  const imagenes = fotosDe(producto).map((url) => {
+    const nombre = nombreFoto(url)
+    return nombre ? `/api/fotos/${nombre}` : url
+  })
+  return { ...producto, imagenes, imagen: imagenes[0] || null }
 }
 
 function armar(cuerpo, slug, imagenes, fecha) {
@@ -213,6 +221,24 @@ function ordenar(lista) {
 export const app = express()
 app.use(cors())
 app.use(express.json())
+
+app.get('/api/fotos/:nombre', async (req, res) => {
+  const nombre = nombreFoto(req.params.nombre)
+  if (!nombre) {
+    res.status(404).end()
+    return
+  }
+  try {
+    const salida = await leerFoto(nombre)
+    const cuerpo = Buffer.from(await salida.Body.transformToByteArray())
+    res.setHeader('Content-Type', salida.ContentType || 'image/jpeg')
+    res.setHeader('Cache-Control', 'public, max-age=86400')
+    res.setHeader('Content-Length', cuerpo.length)
+    res.end(cuerpo)
+  } catch {
+    res.status(404).end()
+  }
+})
 
 app.get('/api/productos', async (_req, res) => {
   try {
