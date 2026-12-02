@@ -40,7 +40,7 @@ export default function Catalogo() {
         </div>
         <h1 className="x text-[clamp(48px,8vw,120px)]">{titulo}</h1>
         <p className="mt-4 max-w-xl text-graphite">
-          Accesorios, busos, camisetas, gorras, relojes originales, tenis Nike, zapatos de dama y zapatos de hombre.
+          Elige la talla y agrega al carrito. Se abre al lado. WhatsApp solo sale cuando el pedido ya tiene piezas.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-2">

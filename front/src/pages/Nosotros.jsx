@@ -1,7 +1,10 @@
 import { useEffect } from 'react'
-import { enlaceWhatsApp } from '../lib/tienda'
+import { abrirCarrito, usarCarrito } from '../lib/carrito'
+import { enlacePedido, mensajePedido } from '../lib/tienda'
 
 export default function Nosotros() {
+  const destino = enlacePedido(mensajePedido(usarCarrito()))
+
   useEffect(() => {
     document.title = 'La marca — Templo USA'
   }, [])
@@ -31,14 +34,15 @@ export default function Nosotros() {
           </p>
         </div>
         <p className="x mt-12 text-[clamp(28px,4vw,56px)]">Esto no es una vitrina. Es el lugar donde se sabe.</p>
-        <a
-          href={enlaceWhatsApp('Hola, Templo USA. Quiero conocer cómo funciona.')}
-          target="_blank"
-          rel="noreferrer"
-          className="btn btn-solido mt-8"
-        >
-          Hablar con Templo USA
-        </a>
+        {destino ? (
+          <a href={destino} target="_blank" rel="noreferrer" className="btn btn-solido mt-8">
+            Hablar con Templo USA
+          </a>
+        ) : (
+          <button type="button" className="btn btn-solido mt-8" onClick={abrirCarrito}>
+            Hablar con Templo USA
+          </button>
+        )}
       </div>
     </section>
   )

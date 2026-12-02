@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { agregarAlCarrito, asegurarEnCarrito, leerCarrito } from '../lib/carrito'
+import { Link, useParams } from 'react-router-dom'
+import { abrirCarrito, agregarAlCarrito, asegurarEnCarrito } from '../lib/carrito'
 import { fotosDe, nombreLinea } from '../lib/lineas'
-import { enlacePedido, formatoPrecio, mensajePedido, porcentajeDescuento } from '../lib/tienda'
+import { formatoPrecio, porcentajeDescuento } from '../lib/tienda'
 
 export default function Producto() {
   const { slug } = useParams()
-  const navigate = useNavigate()
   const [producto, setProducto] = useState(undefined)
   const [seleccion, setSeleccion] = useState({ slug: '', talla: '' })
   const [fotoIndice, setFotoIndice] = useState(0)
@@ -66,13 +65,6 @@ export default function Producto() {
   const fotos = fotosDe(producto)
   const foto = fotos[fotoIndice] || fotos[0]
   const fila = (producto.inventario || []).find((item) => item.talla === talla)
-  const seguir = producto.linea ? `/catalogo?linea=${producto.linea}` : '/catalogo'
-
-  function volver() {
-    const indice = window.history.state?.idx
-    if (typeof indice === 'number' && indice > 0) navigate(-1)
-    else navigate(seguir)
-  }
 
   function marcar(estado) {
     setPulso(estado)
@@ -97,29 +89,25 @@ export default function Producto() {
       return
     }
     asegurarEnCarrito(producto, talla, fila?.unidades ?? null)
-    window.open(enlacePedido(mensajePedido(leerCarrito())), '_blank', 'noopener,noreferrer')
+    abrirCarrito()
   }
 
   return (
     <section className="banda banda-oscura banda-corta pb-24">
       <div className="interior">
-        <div className="mb-6 flex flex-wrap items-center gap-3">
-          <button type="button" className="btn btn-linea" onClick={volver}>
-            Volver
-          </button>
-          <Link to={seguir} className="btn btn-solido">
-            Seguir comprando
+        <div className="mb-6">
+          <Link to="/catalogo" className="mono text-concrete">
+            ‹ Volver
           </Link>
-          <p className="mono text-concrete">Estás en un producto</p>
         </div>
         <div className="grid gap-10 md:grid-cols-2">
         <div>
-          <div className="mx-auto grid aspect-square w-full max-w-[380px] place-items-center bg-paper">
+          <div className="mx-auto grid aspect-square w-full max-w-[520px] place-items-center bg-paper">
             {foto ? (
               <img
                 src={foto}
                 alt={`${producto.nombre} ${producto.colorway}`}
-                className="h-full w-full object-contain p-8"
+                className="h-full w-full object-contain p-3"
               />
             ) : (
               <span className="mono text-graphite">Sin foto</span>
@@ -196,13 +184,10 @@ export default function Producto() {
             <button type="button" className="btn btn-pedido" onClick={pedir}>
               Hacer pedido
             </button>
-            <Link to={seguir} className="btn btn-pedido">
-              Seguir comprando
-            </Link>
           </div>
           {aviso && <p className="mono mt-4 text-graphite">{aviso}</p>}
           <p className="mt-4 text-xs leading-5 text-graphite">
-            El pedido se arma en el carrito y se envía por WhatsApp.
+            Agregar abre el carrito al lado. El pedido se envía por WhatsApp cuando ya hay piezas.
           </p>
         </div>
         </div>

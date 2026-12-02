@@ -4,7 +4,8 @@ import ProductCard from '../components/ProductCard'
 import Tablero from '../components/Tablero'
 import { useCatalogo } from '../lib/catalogo'
 import { LINEAS } from '../lib/lineas'
-import { enlaceWhatsApp } from '../lib/tienda'
+import { abrirCarrito, usarCarrito } from '../lib/carrito'
+import { enlacePedido, mensajePedido } from '../lib/tienda'
 
 const frases = ['Esto está pegando', 'Esto sí / esto no', 'Lo que más rotó esta semana', 'Si vas a vender, vende esto']
 
@@ -29,6 +30,7 @@ const cinta = [...frases, ...frases]
 
 export default function Home() {
   const { productos, estado } = useCatalogo()
+  const destino = enlacePedido(mensajePedido(usarCarrito()))
   const recientes = productos.slice(0, 8)
   const destacado = recientes.find((producto) => producto.imagen)
 
@@ -60,14 +62,15 @@ export default function Home() {
                 <Link to="/catalogo" className="btn btn-solido">
                   Ver pares
                 </Link>
-                <a
-                  href={enlaceWhatsApp('Hola, Templo USA. Quiero criterio para un par.')}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-linea"
-                >
-                  Escribir
-                </a>
+                {destino ? (
+                  <a href={destino} target="_blank" rel="noreferrer" className="btn btn-linea">
+                    Escribir
+                  </a>
+                ) : (
+                  <button type="button" className="btn btn-linea" onClick={abrirCarrito}>
+                    Escribir
+                  </button>
+                )}
               </div>
             </div>
             <div className="grid gap-6">

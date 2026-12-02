@@ -13,12 +13,35 @@ function leer() {
 }
 
 let items = leer()
+let abierto = false
 const oyentes = new Set()
+
+function avisar() {
+  oyentes.forEach((oyente) => oyente())
+}
 
 function publicar(siguiente) {
   items = siguiente
   localStorage.setItem(CLAVE, JSON.stringify(items))
-  oyentes.forEach((oyente) => oyente())
+  avisar()
+}
+
+export function abrirCarrito() {
+  abierto = true
+  avisar()
+}
+
+export function cerrarCarrito() {
+  abierto = false
+  avisar()
+}
+
+export function usarCajon() {
+  return useSyncExternalStore(suscribir, () => abierto, () => false)
+}
+
+export function vaciarCarrito() {
+  publicar([])
 }
 
 function suscribir(oyente) {
@@ -62,6 +85,7 @@ export function agregarAlCarrito(producto, talla, unidades) {
     cantidad,
   }
   publicar(existe ? items.map((item) => (item.id === id ? entrada : item)) : [...items, entrada])
+  abrirCarrito()
 }
 
 export function asegurarEnCarrito(producto, talla, unidades) {

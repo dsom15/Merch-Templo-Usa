@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import Banner from './Banner'
-import { piezasEnCarrito, usarCarrito } from '../lib/carrito'
-import { TELEFONO, enlaceWhatsApp } from '../lib/tienda'
+import Cajon from './Cajon'
+import { abrirCarrito, piezasEnCarrito, usarCarrito } from '../lib/carrito'
+import { TELEFONO, enlacePedido, mensajePedido } from '../lib/tienda'
 
 const enlaces = [
   { to: '/', label: 'Inicio' },
@@ -10,8 +11,6 @@ const enlaces = [
   { to: '/nosotros', label: 'La marca' },
   { to: '/preguntas', label: 'Preguntas' },
 ]
-
-const mensajeGeneral = 'Hola, Templo USA. Quiero que me digas qué ponerme.'
 
 function claseEnlace({ isActive }) {
   return `mono transition ${isActive ? 'text-paper' : 'text-concrete hover:text-paper'}`
@@ -22,6 +21,7 @@ export default function Layout() {
   const { pathname } = useLocation()
   const carrito = usarCarrito()
   const piezas = piezasEnCarrito(carrito)
+  const destino = enlacePedido(mensajePedido(carrito))
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -40,12 +40,18 @@ export default function Layout() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <NavLink to="/carrito" className="mono text-paper" onClick={() => setAbierto(false)}>
+            <button type="button" className="mono text-paper" onClick={() => { setAbierto(false); abrirCarrito() }}>
               Carrito{piezas > 0 ? ` ${piezas}` : ''}
-            </NavLink>
-            <a href={enlaceWhatsApp(mensajeGeneral)} target="_blank" rel="noreferrer" className="btn btn-solido hidden sm:inline-flex">
-              WhatsApp
-            </a>
+            </button>
+            {destino ? (
+              <a href={destino} target="_blank" rel="noreferrer" className="btn btn-solido solo-ancho">
+                WhatsApp
+              </a>
+            ) : (
+              <button type="button" className="btn btn-solido solo-ancho" onClick={() => { setAbierto(false); abrirCarrito() }}>
+                WhatsApp
+              </button>
+            )}
             <button type="button" className="mono text-paper md:hidden" aria-expanded={abierto} onClick={() => setAbierto((valor) => !valor)}>
               {abierto ? 'Cerrar' : 'Menú'}
             </button>
@@ -64,16 +70,20 @@ export default function Layout() {
                 {enlace.label}
               </NavLink>
             ))}
-            <NavLink to="/carrito" className="mono border-b border-line px-4 py-4 text-paper" onClick={() => setAbierto(false)}>
+            <button
+              type="button"
+              className="mono border-b border-line px-4 py-4 text-left text-paper"
+              onClick={() => { setAbierto(false); abrirCarrito() }}
+            >
               Carrito{piezas > 0 ? ` ${piezas}` : ''}
-            </NavLink>
+            </button>
           </nav>
         )}
       </header>
 
       <main className="flex-1">
         <div key={pathname} className="page-in">
-          {pathname !== '/carrito' && !pathname.startsWith('/producto') && <Banner />}
+          {!pathname.startsWith('/producto') && <Banner />}
           <Outlet />
         </div>
       </main>
@@ -103,9 +113,15 @@ export default function Layout() {
             <a href={`tel:${TELEFONO.replace(/\s/g, '')}`} className="x mt-4 block text-3xl">
               {TELEFONO}
             </a>
-            <a href={enlaceWhatsApp(mensajeGeneral)} target="_blank" rel="noreferrer" className="btn btn-linea mt-5">
-              Escribir ahora
-            </a>
+            {destino ? (
+              <a href={destino} target="_blank" rel="noreferrer" className="btn btn-linea mt-5">
+                Escribir ahora
+              </a>
+            ) : (
+              <button type="button" className="btn btn-linea mt-5" onClick={abrirCarrito}>
+                Escribir ahora
+              </button>
+            )}
           </div>
         </div>
         <p className="mono interior mt-10 border-t border-line pt-4 text-concrete">
@@ -113,14 +129,17 @@ export default function Layout() {
         </p>
       </footer>
 
-      <a
-        href={enlaceWhatsApp(mensajeGeneral)}
-        target="_blank"
-        rel="noreferrer"
-        className="x fixed right-4 bottom-4 z-50 bg-paper px-4 py-3 text-sm text-ink"
-      >
-        WhatsApp
-      </a>
+      <Cajon />
+
+      {destino ? (
+        <a href={destino} target="_blank" rel="noreferrer" className="x fixed right-4 bottom-4 z-50 bg-paper px-4 py-3 text-sm text-ink">
+          WhatsApp
+        </a>
+      ) : (
+        <button type="button" className="x fixed right-4 bottom-4 z-50 bg-paper px-4 py-3 text-sm text-ink" onClick={abrirCarrito}>
+          WhatsApp
+        </button>
+      )}
     </div>
   )
 }

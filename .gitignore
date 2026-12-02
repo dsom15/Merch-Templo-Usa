@@ -6,3 +6,5 @@ back/uploads/*
 !back/uploads/.gitkeep
 .DS_Store
 back/.env
+.vercel
+.env*

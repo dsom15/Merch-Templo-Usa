@@ -6,7 +6,9 @@ export function enlaceWhatsApp() {
 }
 
 export function enlacePedido(texto) {
-  return `https://wa.me/573016655055?text=${encodeURIComponent(texto)}`
+  const mensaje = String(texto || '').trim()
+  if (!mensaje.includes('\n1. ')) return ''
+  return `https://wa.me/573016655055?text=${encodeURIComponent(mensaje)}`
 }
 
 export function mensajePedido(items) {
